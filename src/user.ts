@@ -1,15 +1,36 @@
-import { Order } from './meals.js';
+import { Order, Meal } from './meals.js';
+
+export class TropPauvreErreur extends Error {
+  constructor(message: string, public restant: number, public total: number) {
+    super(message);
+    this.name = 'TropPauvreErreur';
+  }
+}
 
 export class User {
   id: number;
   name: string;
-  wallet: number | Record<string, number>; // Conformément à l'étape 4 (nombre ou objet)
+  wallet: number;
   orders: Order[];
 
-  constructor(id: number, name: string, wallet: number | Record<string, number>) {
+  constructor(id: number, name: string, wallet: number) {
     this.id = id;
     this.name = name;
     this.wallet = wallet;
     this.orders = [];
+  }
+
+  orderMeal(meal: Meal) {
+    if (this.wallet < meal.price) {
+      throw new TropPauvreErreur(
+        `Fonds insuffisants pour ${meal.name}`,
+        this.wallet,
+        meal.price
+      );
+    }
+    
+    this.wallet -= meal.price;
+
+    console.log(`Paiement effectué pour ${meal.name}. Nouveau solde : ${this.wallet}€`);
   }
 }
