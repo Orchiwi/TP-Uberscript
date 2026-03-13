@@ -66,9 +66,42 @@ function displayMeals(meals: Meal[]) {
 
 async function init() {
   try {
-    const meals = await fetchMeals();
-    displayMeals(meals);
+    const apiMeals = await fetchMeals();
+    const customMeals = loadCustomMeals();
+    allMeals = [...apiMeals, ...customMeals];
+    
+    displayMeals(allMeals);
     updateUI();
+
+    // nouveau repas
+    addMealBtn?.addEventListener('click', () => {
+      const name = mealNameInput.value;
+      const calories = parseInt(mealCaloriesInput.value);
+      const price = parseInt(mealPriceInput.value);
+
+      if (name && !isNaN(calories) && !isNaN(price)) {
+        const newMeal: Meal = {
+          id: Date.now(),
+          name,
+          calories,
+          price
+        };
+
+        allMeals.push(newMeal);
+        saveCustomMeals();
+        
+        displayMeals(allMeals);
+
+        mealNameInput.value = '';
+        mealCaloriesInput.value = '';
+        mealPriceInput.value = '';
+        
+        alert(`Repas "${name}" ajouté à la liste !`);
+      } else {
+        alert('Veuillez remplir tous les champs!');
+      }
+    });
+
   } catch (error) {
   }
 }
