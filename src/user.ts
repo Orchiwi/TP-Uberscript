@@ -39,5 +39,23 @@ export class User {
     this.orders.push(newOrder);
 
     console.log(`Paiement effectué pour ${meal.name}. Nouveau solde : ${this.wallet}€`);
+    this.saveToLocalStorage();
+  }
+
+  saveToLocalStorage() {
+    const userData = {
+      wallet: this.wallet,
+      orders: this.orders
+    };
+    localStorage.setItem(`user_${this.id}_data`, JSON.stringify(userData));
+  }
+
+  loadFromLocalStorage() {
+    const savedData = localStorage.getItem(`user_${this.id}_data`);
+    if (savedData) {
+      const parsed = JSON.parse(savedData);
+      this.wallet = parsed.wallet;
+      this.orders = parsed.orders;
+    }
   }
 }
