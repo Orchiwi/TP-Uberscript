@@ -18,6 +18,7 @@ const mealNameInput = document.getElementById('mealName') as HTMLInputElement;
 const mealCaloriesInput = document.getElementById('mealCalories') as HTMLInputElement;
 const mealPriceInput = document.getElementById('mealPrice') as HTMLInputElement;
 const addMealBtn = document.getElementById('addMealBtn') as HTMLButtonElement;
+const priceFilterInput = document.getElementById('priceFilter') as HTMLInputElement;
 const calculateMenuBtn = document.getElementById('calculateMenuBtn') as HTMLButtonElement;
 const menuTotalHT = document.getElementById('menuTotalHT') as HTMLSpanElement;
 const menuTotalTTC = document.getElementById('menuTotalTTC') as HTMLSpanElement;
@@ -109,6 +110,17 @@ async function init() {
     
     displayMeals(allMeals);
     updateUI();
+
+    // filtre par prix
+    priceFilterInput?.addEventListener('input', () => {
+      const maxPrice = parseFloat(priceFilterInput.value);
+      if (isNaN(maxPrice)) {
+        displayMeals(allMeals);
+      } else {
+        const filteredMeals = allMeals.filter(m => m.price <= maxPrice);
+        displayMeals(filteredMeals);
+      }
+    });
 
     // nouveau repas
     addMealBtn?.addEventListener('click', () => {
