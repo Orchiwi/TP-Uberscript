@@ -11,6 +11,11 @@ export type Order = {
   total: number;
 };
 
+// Partial : propriété optionnel
+export type MealDraft = Partial<Meal>;
+// Omit : id généré auto
+export type OrderCreation = Omit<Order, 'id'>;
+
 const MEALS_API_URL = 'https://keligmartin.github.io/api/meals.json';
 
 export async function fetchMeals(): Promise<Meal[]> {

@@ -42,6 +42,7 @@ export class User {
     this.saveToLocalStorage();
   }
 
+  // => JSON LocalStorage
   saveToLocalStorage() {
     const userData = {
       wallet: this.wallet,
@@ -50,6 +51,7 @@ export class User {
     localStorage.setItem(`user_${this.id}_data`, JSON.stringify(userData));
   }
 
+  // extract JSON
   loadFromLocalStorage() {
     const savedData = localStorage.getItem(`user_${this.id}_data`);
     if (savedData) {

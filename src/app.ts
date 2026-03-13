@@ -6,6 +6,32 @@ const mealListElement = document.getElementById('mealList') as HTMLUListElement;
 const currentUser = new User(1, 'Bob', 30);
 currentUser.loadFromLocalStorage();
 
+const walletDisplay = document.createElement('div');
+walletDisplay.id = 'userWalletDisplay';
+walletDisplay.className = 'alert alert-info mb-4';
+document.querySelector('.col-md-4')?.prepend(walletDisplay);
+
+const historyList = document.getElementById('menuList') as HTMLUListElement;
+const historyTitle = document.querySelector('.card-title') as HTMLHeadingElement;
+
+function updateUI() {
+  // maj portefeuille
+  if (walletDisplay) {
+    walletDisplay.innerHTML = `<strong>Utilisateur :</strong> ${currentUser.name} | <strong>Solde :</strong> ${currentUser.wallet}€`;
+  }
+
+  // maj commandes
+  if (historyList) {
+    historyList.innerHTML = '';
+    currentUser.orders.forEach(order => {
+      const li = document.createElement('li');
+      li.className = 'list-group-item';
+      li.innerHTML = `Commande #${new Date(order.id).toLocaleTimeString()} : ${order.meals.map(m => m.name).join(', ')} - ${order.total}€`;
+      historyList.appendChild(li);
+    });
+  }
+}
+
 function displayMeals(meals: Meal[]) {
   if (!mealListElement) return;
 
@@ -23,8 +49,8 @@ function displayMeals(meals: Meal[]) {
     btn?.addEventListener('click', () => {
       try {
         currentUser.orderMeal(meal);
-        alert(`Commande validée pour ${meal.name} ! Solde restant : ${currentUser.wallet}€`);
-        console.log('Historique des commandes (user.orders) :', currentUser.orders);
+        updateUI();
+        alert(`Commande validée pour ${meal.name} !`);
       } catch (error) {
         if (error instanceof TropPauvreErreur) {
           alert(`Erreur : ${error.message}. Portefeuille : ${error.restant}€, Prix : ${error.total}€`);
@@ -41,8 +67,8 @@ function displayMeals(meals: Meal[]) {
 async function init() {
   try {
     const meals = await fetchMeals();
-    console.log('Repas chargés :', meals);
     displayMeals(meals);
+    updateUI();
   } catch (error) {
   }
 }
