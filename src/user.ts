@@ -65,4 +65,21 @@ export class User {
   getTotalSpent(): number {
     return this.orders.reduce((total, order) => total + order.total, 0);
   }
+
+  // supprimer commande
+  deleteOrder(orderId: number) {
+    const orderIndex = this.orders.findIndex(o => o.id === orderId);
+    if (orderIndex !== -1) {
+      const orderToDelete = this.orders[orderIndex];
+      
+      // remboursement
+      this.wallet += orderToDelete.total;
+      
+      // suppression de l'historique
+      this.orders.splice(orderIndex, 1);
+      
+      this.saveToLocalStorage();
+      console.log(`Commande #${orderId} supprimée et remboursée.`);
+    }
+  }
 }

@@ -51,8 +51,22 @@ function updateUI() {
     historyList.innerHTML = '';
     currentUser.orders.forEach(order => {
       const li = document.createElement('li');
-      li.className = 'list-group-item';
-      li.innerHTML = `Commande #${new Date(order.id).toLocaleTimeString()} : ${order.meals.map(m => m.name).join(', ')} - ${order.total}€`;
+      li.className = 'list-group-item d-flex justify-content-between align-items-center';
+      li.innerHTML = `
+        <div>
+          <strong>#${new Date(order.id).toLocaleTimeString()}</strong> : 
+          ${order.meals.map(m => m.name).join(', ')} - ${order.total}€
+        </div>
+        <button class="btn btn-sm btn-danger delete-order-btn" data-id="${order.id}">×</button>
+      `;
+
+      // supprimer commandes
+      const deleteBtn = li.querySelector('.delete-order-btn') as HTMLButtonElement;
+      deleteBtn?.addEventListener('click', () => {
+        currentUser.deleteOrder(order.id);
+        updateUI();
+      });
+
       historyList.appendChild(li);
     });
   }
