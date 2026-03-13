@@ -14,10 +14,36 @@ document.querySelector('.col-md-4')?.prepend(walletDisplay);
 const historyList = document.getElementById('menuList') as HTMLUListElement;
 const historyTitle = document.querySelector('.card-title') as HTMLHeadingElement;
 
+const mealNameInput = document.getElementById('mealName') as HTMLInputElement;
+const mealCaloriesInput = document.getElementById('mealCalories') as HTMLInputElement;
+const mealPriceInput = document.getElementById('mealPrice') as HTMLInputElement;
+const addMealBtn = document.getElementById('addMealBtn') as HTMLButtonElement;
+
+// liste repas (API + localstorage)
+let allMeals: Meal[] = [];
+
+// save localstorage
+function saveCustomMeals() {
+  const customMeals = allMeals.filter(m => m.id > 1000);
+  localStorage.setItem('custom_meals', JSON.stringify(customMeals));
+}
+
+// charger les repas personnalisés
+function loadCustomMeals(): Meal[] {
+  const saved = localStorage.getItem('custom_meals');
+  return saved ? JSON.parse(saved) : [];
+}
+
 function updateUI() {
+  // maj statistiques
+  const totalSpentElement = document.getElementById('menuTotalTTC');
+  if (totalSpentElement) {
+    totalSpentElement.innerText = currentUser.getTotalSpent().toFixed(2);
+  }
+
   // maj portefeuille
   if (walletDisplay) {
-    walletDisplay.innerHTML = `<strong>Utilisateur :</strong> ${currentUser.name} | <strong>Solde :</strong> ${currentUser.wallet}€`;
+    walletDisplay.innerHTML = `<strong>Utilisateur :</strong> ${currentUser.name} | <strong>Solde :</strong> ${currentUser.wallet.toFixed(2)}€`;
   }
 
   // maj commandes

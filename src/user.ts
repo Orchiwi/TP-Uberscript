@@ -60,6 +60,7 @@ export class User {
       this.orders = parsed.orders;
     }
   }
+
   // total dépensé
   getTotalSpent(): number {
     return this.orders.reduce((total, order) => total + order.total, 0);
