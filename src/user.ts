@@ -31,6 +31,13 @@ export class User {
     
     this.wallet -= meal.price;
 
+    const newOrder: Order = {
+      id: Date.now(),
+      meals: [meal],
+      total: meal.price
+    };
+    this.orders.push(newOrder);
+
     console.log(`Paiement effectué pour ${meal.name}. Nouveau solde : ${this.wallet}€`);
   }
 }
