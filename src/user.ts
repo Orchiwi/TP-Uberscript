@@ -43,8 +43,8 @@ export class User {
   }
 
   // => JSON LocalStorage
-  saveToLocalStorage() {
-    const userData = {
+  saveToLocalStorage(): void {
+    const userData: { wallet: number; orders: Order[] } = {
       wallet: this.wallet,
       orders: this.orders
     };
@@ -52,10 +52,10 @@ export class User {
   }
 
   // extract JSON
-  loadFromLocalStorage() {
-    const savedData = localStorage.getItem(`user_${this.id}_data`);
+  loadFromLocalStorage(): void {
+    const savedData: string | null = localStorage.getItem(`user_${this.id}_data`);
     if (savedData) {
-      const parsed = JSON.parse(savedData);
+      const parsed: { wallet: number; orders: Order[] } = JSON.parse(savedData);
       this.wallet = parsed.wallet;
       this.orders = parsed.orders;
     }
@@ -63,14 +63,14 @@ export class User {
 
   // total dépensé
   getTotalSpent(): number {
-    return this.orders.reduce((total, order) => total + order.total, 0);
+    return this.orders.reduce((total: number, order: Order) => total + order.total, 0);
   }
 
   // supprimer commande
-  deleteOrder(orderId: number) {
-    const orderIndex = this.orders.findIndex(o => o.id === orderId);
+  deleteOrder(orderId: number): void {
+    const orderIndex: number = this.orders.findIndex((o: Order) => o.id === orderId);
     if (orderIndex !== -1) {
-      const orderToDelete = this.orders[orderIndex];
+      const orderToDelete: Order = this.orders[orderIndex];
       
       // remboursement
       this.wallet += orderToDelete.total;

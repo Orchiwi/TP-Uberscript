@@ -27,18 +27,18 @@ const menuTotalTTC = document.getElementById('menuTotalTTC') as HTMLSpanElement;
 let allMeals: Meal[] = [];
 
 // save localstorage
-function saveCustomMeals() {
-  const customMeals = allMeals.filter(m => m.id > 1000);
+function saveCustomMeals(): void {
+  const customMeals: Meal[] = allMeals.filter((m: Meal) => m.id > 1000);
   localStorage.setItem('custom_meals', JSON.stringify(customMeals));
 }
 
 // charger les repas personnalisés
 function loadCustomMeals(): Meal[] {
-  const saved = localStorage.getItem('custom_meals');
+  const saved: string | null = localStorage.getItem('custom_meals');
   return saved ? JSON.parse(saved) : [];
 }
 
-function updateUI() {
+function updateUI(): void {
   // maj portefeuille
   if (walletDisplay) {
     walletDisplay.innerHTML = `<strong>Utilisateur :</strong> ${currentUser.name} | <strong>Solde :</strong> ${currentUser.wallet.toFixed(2)}€`;
@@ -47,19 +47,19 @@ function updateUI() {
   // maj commandes
   if (historyList) {
     historyList.innerHTML = '';
-    currentUser.orders.forEach(order => {
-      const li = document.createElement('li');
+    currentUser.orders.forEach((order: any) => {
+      const li: HTMLLIElement = document.createElement('li');
       li.className = 'list-group-item d-flex justify-content-between align-items-center';
       li.innerHTML = `
         <div>
           <strong>#${new Date(order.id).toLocaleTimeString()}</strong> : 
-          ${order.meals.map(m => m.name).join(', ')} - ${order.total}€
+          ${order.meals.map((m: Meal) => m.name).join(', ')} - ${order.total}€
         </div>
         <button class="btn btn-sm btn-danger delete-order-btn" data-id="${order.id}">×</button>
       `;
 
       // supprimer commandes
-      const deleteBtn = li.querySelector('.delete-order-btn') as HTMLButtonElement;
+      const deleteBtn: HTMLButtonElement | null = li.querySelector('.delete-order-btn');
       deleteBtn?.addEventListener('click', () => {
         currentUser.deleteOrder(order.id);
         updateUI();
@@ -70,26 +70,26 @@ function updateUI() {
   }
 }
 
-function displayMeals(meals: Meal[]) {
+function displayMeals(meals: Meal[]): void {
   if (!mealListElement) return;
 
   mealListElement.innerHTML = '';
 
-  meals.forEach(meal => {
-    const li = document.createElement('li');
+  meals.forEach((meal: Meal) => {
+    const li: HTMLLIElement = document.createElement('li');
     li.className = 'list-group-item d-flex justify-content-between align-items-center';
     li.innerHTML = `
       <span>${meal.name} - ${meal.price}€</span>
       <button class="btn btn-sm btn-outline-primary" data-id="${meal.id}">Commander</button>
     `;
 
-    const btn = li.querySelector('button');
+    const btn: HTMLButtonElement | null = li.querySelector('button');
     btn?.addEventListener('click', () => {
       try {
         currentUser.orderMeal(meal);
         updateUI();
         alert(`Commande validée pour ${meal.name} !`);
-      } catch (error) {
+      } catch (error: unknown) {
         if (error instanceof TropPauvreErreur) {
           alert(`Erreur : ${error.message}. Portefeuille : ${error.restant}€, Prix : ${error.total}€`);
         } else {
@@ -102,10 +102,10 @@ function displayMeals(meals: Meal[]) {
   });
 }
 
-async function init() {
+async function init(): Promise<void> {
   try {
-    const apiMeals = await fetchMeals();
-    const customMeals = loadCustomMeals();
+    const apiMeals: Meal[] = await fetchMeals();
+    const customMeals: Meal[] = loadCustomMeals();
     allMeals = [...apiMeals, ...customMeals];
     
     displayMeals(allMeals);
@@ -113,20 +113,20 @@ async function init() {
 
     // filtre par prix
     priceFilterInput?.addEventListener('input', () => {
-      const maxPrice = parseFloat(priceFilterInput.value);
+      const maxPrice: number = parseFloat(priceFilterInput.value);
       if (isNaN(maxPrice)) {
         displayMeals(allMeals);
       } else {
-        const filteredMeals = allMeals.filter(m => m.price <= maxPrice);
+        const filteredMeals: Meal[] = allMeals.filter((m: Meal) => m.price <= maxPrice);
         displayMeals(filteredMeals);
       }
     });
 
     // nouveau repas
     addMealBtn?.addEventListener('click', () => {
-      const name = mealNameInput.value;
-      const calories = parseInt(mealCaloriesInput.value);
-      const price = parseInt(mealPriceInput.value);
+      const name: string = mealNameInput.value;
+      const calories: number = parseInt(mealCaloriesInput.value);
+      const price: number = parseInt(mealPriceInput.value);
 
       if (name && !isNaN(calories) && !isNaN(price)) {
         const newMeal: Meal = {
@@ -153,14 +153,14 @@ async function init() {
 
     // HT/TTC/TVA
     calculateMenuBtn?.addEventListener('click', () => {
-      const totalTTC = currentUser.getTotalSpent();
-      const totalHT = totalTTC / 1.20;
+      const totalTTC: number = currentUser.getTotalSpent();
+      const totalHT: number = totalTTC / 1.20;
 
       if (menuTotalTTC) menuTotalTTC.innerText = totalTTC.toFixed(2);
       if (menuTotalHT) menuTotalHT.innerText = totalHT.toFixed(2);
     });
 
-  } catch (error) {
+  } catch (error: unknown) {
   }
 }
 
