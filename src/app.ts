@@ -18,6 +18,9 @@ const mealNameInput = document.getElementById('mealName') as HTMLInputElement;
 const mealCaloriesInput = document.getElementById('mealCalories') as HTMLInputElement;
 const mealPriceInput = document.getElementById('mealPrice') as HTMLInputElement;
 const addMealBtn = document.getElementById('addMealBtn') as HTMLButtonElement;
+const calculateMenuBtn = document.getElementById('calculateMenuBtn') as HTMLButtonElement;
+const menuTotalHT = document.getElementById('menuTotalHT') as HTMLSpanElement;
+const menuTotalTTC = document.getElementById('menuTotalTTC') as HTMLSpanElement;
 
 // liste repas (API + localstorage)
 let allMeals: Meal[] = [];
@@ -35,12 +38,6 @@ function loadCustomMeals(): Meal[] {
 }
 
 function updateUI() {
-  // maj statistiques
-  const totalSpentElement = document.getElementById('menuTotalTTC');
-  if (totalSpentElement) {
-    totalSpentElement.innerText = currentUser.getTotalSpent().toFixed(2);
-  }
-
   // maj portefeuille
   if (walletDisplay) {
     walletDisplay.innerHTML = `<strong>Utilisateur :</strong> ${currentUser.name} | <strong>Solde :</strong> ${currentUser.wallet.toFixed(2)}€`;
@@ -140,6 +137,15 @@ async function init() {
       } else {
         alert('Veuillez remplir tous les champs!');
       }
+    });
+
+    // HT/TTC/TVA
+    calculateMenuBtn?.addEventListener('click', () => {
+      const totalTTC = currentUser.getTotalSpent();
+      const totalHT = totalTTC / 1.20;
+
+      if (menuTotalTTC) menuTotalTTC.innerText = totalTTC.toFixed(2);
+      if (menuTotalHT) menuTotalHT.innerText = totalHT.toFixed(2);
     });
 
   } catch (error) {
