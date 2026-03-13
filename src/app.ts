@@ -1,4 +1,4 @@
-import { fetchMeals } from './meals';
+import { fetchMeals } from './meals.js';
 
 async function init() {
   try {

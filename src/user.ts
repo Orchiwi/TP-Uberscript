@@ -1,4 +1,4 @@
-import { Order } from './meals';
+import { Order } from './meals.js';
 
 export class User {
   id: number;
